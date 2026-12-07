@@ -48,8 +48,12 @@
     .weather-detail { color:var(--muted); font-size:calc(.76rem * var(--scale)); }
     .photo { width:100%; height:145px; object-fit:cover; border-radius:8px; background:var(--panel2); }
     .photo-note { color:var(--muted); font-size:calc(.7rem * var(--scale)); margin-top:5px; }
-    .settings { display:none; margin:0 0 10px; }
-    .settings.open { display:block; }
+    .settings { margin:0; }
+    .settings-content { display:none; margin-top:10px; }
+    .settings.open .settings-content { display:block; }
+    .settings-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; text-align:left; }
+    .settings-toggle .chevron { transition:transform .15s ease; }
+    .settings.open .settings-toggle .chevron { transform:rotate(180deg); }
     .settings-row { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:8px 0; }
     .settings label { font-size:calc(.78rem * var(--scale)); color:var(--muted); }
     input[type=text] { background:#101820; color:var(--ink); border:1px solid #526775; border-radius:7px; padding:8px; min-width:220px; }
@@ -68,16 +72,8 @@
 <div class="wrap">
   <header>
     <div><h1>Today & Coming Up</h1><div class="sub" id="dateLine">Your personal + work dashboard</div></div>
-    <div class="top-actions"><button class="secondary" onclick="refreshAll()">Refresh</button><button class="secondary" onclick="toggleSettings()">Settings</button></div>
+    <div class="top-actions"><button class="secondary" onclick="refreshAll()">Refresh</button></div>
   </header>
-
-  <section class="panel settings" id="settingsPanel">
-    <h2>Dashboard settings</h2>
-    <div class="settings-row"><label for="fontScale">Text size</label><input id="fontScale" type="range" min="0.8" max="1.35" step="0.05" value="1" oninput="setScale(this.value)"><span id="scaleLabel">100%</span></div>
-    <div class="settings-row"><label for="photoFolder">Google Drive photo folder ID</label><input id="photoFolder" type="text" placeholder="Paste folder ID (optional)"><button class="secondary" onclick="savePhotoFolder()">Save</button></div>
-    <div class="notice">Photo folder: use a folder in your personal Google Drive containing images. The personal account must be connected. Folder ID is the long string in its Drive URL after /folders/.</div>
-    <div class="settings-row"><button class="secondary" onclick="disconnectAll()">Disconnect accounts on this device</button></div>
-  </section>
 
   <div class="grid">
     <main class="panel">
@@ -86,28 +82,39 @@
     </main>
     <aside class="side">
       <section class="panel">
-        <h2>Connected accounts</h2>
-        <div id="accounts"></div>
-        <div class="connect-box">
-          <p>Connect each account separately. When Google asks, choose the correct account.</p>
-          <div class="connect-row"><span class="account-name">Personal Gmail</span><button onclick="connectAccount('personal')">Connect</button></div>
-          <div class="connect-row" style="margin-top:8px"><span class="account-name">School Workspace</span><button onclick="connectAccount('school')">Connect</button></div>
-          <div class="connect-row" style="margin-top:8px"><span class="account-name">Consulting / Work</span><button onclick="connectAccount('consult')">Connect</button></div>
-        </div>
-        <div class="notice" id="connectNotice">Accounts are authorized separately. Access tokens stay in this browser session and are not saved to a server.</div>
-      </section>
-      <section class="panel">
-        <h2>Tasks due today & overdue</h2>
-        <div id="tasks"><div class="empty">Connect accounts to load tasks.</div></div>
-      </section>
-      <section class="panel">
         <h2>Wolverine weather</h2>
         <div id="weather"><div class="empty">Loading weather…</div></div>
       </section>
       <section class="panel">
+        <h2>Tasks due today &amp; overdue</h2>
+        <div id="tasks"><div class="empty">Connect accounts to load tasks.</div></div>
+      </section>
+      <section class="panel">
         <h2>Photos</h2>
         <img id="photo" class="photo" alt="Rotating photo" style="display:none">
-        <div id="photoMessage" class="photo-note">Optional: add a Google Drive photo folder in Settings.</div>
+        <div id="photoMessage" class="photo-note">Optional: add a Google Drive photo folder in Settings &amp; Connect.</div>
+      </section>
+      <section class="panel settings" id="settingsPanel">
+        <button class="secondary settings-toggle" type="button" onclick="toggleSettings()" aria-expanded="false" aria-controls="settingsContent">
+          <span>Settings &amp; Connect</span><span class="chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="settings-content" id="settingsContent">
+          <h2>Connected accounts</h2>
+          <div id="accounts"></div>
+          <div class="connect-box">
+            <p>Connect each account separately. When Google asks, choose the correct account.</p>
+            <div class="connect-row"><span class="account-name">Personal Gmail</span><button onclick="connectAccount('personal')">Connect</button></div>
+            <div class="connect-row" style="margin-top:8px"><span class="account-name">School Workspace</span><button onclick="connectAccount('school')">Connect</button></div>
+            <div class="connect-row" style="margin-top:8px"><span class="account-name">Consulting / Work</span><button onclick="connectAccount('consult')">Connect</button></div>
+          </div>
+          <div class="notice" id="connectNotice">Accounts are authorized separately. Access tokens stay in this browser session and are not saved to a server.</div>
+          <div class="divider" style="height:1px;background:var(--line);margin:12px 0"></div>
+          <h2>Dashboard settings</h2>
+          <div class="settings-row"><label for="fontScale">Text size</label><input id="fontScale" type="range" min="0.8" max="1.35" step="0.05" value="1" oninput="setScale(this.value)"><span id="scaleLabel">100%</span></div>
+          <div class="settings-row"><label for="photoFolder">Google Drive photo folder ID</label><input id="photoFolder" type="text" placeholder="Paste folder ID (optional)"><button class="secondary" onclick="savePhotoFolder()">Save</button></div>
+          <div class="notice">Use a folder in your personal Google Drive containing images. The folder ID is the long string in its Drive URL after /folders/.</div>
+          <div class="settings-row"><button class="secondary" onclick="disconnectAll()">Disconnect accounts on this device</button></div>
+        </div>
       </section>
     </aside>
   </div>
@@ -128,7 +135,7 @@ function localDate(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padSta
 function dateStart(d) { return new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0).toISOString(); }
 function dateEnd(d) { return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0).toISOString(); }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function toggleSettings(){ $('settingsPanel').classList.toggle('open'); }
+function toggleSettings(){ const panel=$('settingsPanel'); const open=panel.classList.toggle('open'); panel.querySelector('.settings-toggle').setAttribute('aria-expanded',String(open)); }
 function setScale(v){ document.documentElement.style.setProperty('--scale',v); $('scaleLabel').textContent=Math.round(v*100)+'%'; localStorage.setItem('dashScale',v); }
 function savePhotoFolder(){ localStorage.setItem('dashPhotoFolder',$('photoFolder').value.trim()); loadPhotos(); }
 function updateAccountPanel(){
