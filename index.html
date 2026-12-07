@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root { --scale: 1; --bg:#101820; --panel:#1b2833; --panel2:#243442; --ink:#f2f5f7; --muted:#b4c0ca; --line:#344653; --personal:#65b8e8; --school:#7bc69a; --consult:#c2a1ed; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Arial, sans-serif; font-size:calc(16px * var(--scale)); }
+    .wrap { padding:12px; max-width:1500px; margin:auto; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    h1 { font-size:calc(1.45rem * var(--scale)); margin:0; letter-spacing:.2px; }
+    .sub { color:var(--muted); font-size:calc(.78rem * var(--scale)); margin-top:4px; }
+    button, input { font:inherit; }
+    button { border:0; border-radius:8px; padding:9px 12px; color:#10202a; background:#dce8ee; font-weight:700; cursor:pointer; }
+    button.secondary { background:#344957; color:var(--ink); border:1px solid #526775; }
+    button:disabled { opacity:.45; cursor:default; }
+    .top-actions { display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+    .grid { display:grid; grid-template-columns:minmax(0, 1.8fr) minmax(260px, .9fr); gap:10px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; min-width:0; }
+    .panel h2 { font-size:calc(1rem * var(--scale)); margin:0 0 9px; }
+    .agenda-days { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .day { background:var(--panel2); border-radius:9px; padding:9px; min-width:0; }
+    .day-head { font-weight:700; border-bottom:1px solid var(--line); padding-bottom:7px; margin-bottom:7px; font-size:calc(.9rem * var(--scale)); }
+    .event { border-left:4px solid var(--personal); padding:5px 6px; margin:6px 0; background:#18232c; border-radius:4px; overflow-wrap:anywhere; }
+    .event.school { border-color:var(--school); }
+    .event.consult { border-color:var(--consult); }
+    .event-time { font-size:calc(.72rem * var(--scale)); color:var(--muted); }
+    .event-title { font-size:calc(.86rem * var(--scale)); font-weight:700; margin-top:2px; }
+    .event-meta { font-size:calc(.68rem * var(--scale)); color:var(--muted); margin-top:2px; }
+    .empty { color:var(--muted); font-size:calc(.8rem * var(--scale)); padding:5px 0; }
+    .side { display:grid; gap:10px; }
+    .account { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); }
+    .account:last-child { border:0; }
+    .dot { width:11px; height:11px; border-radius:50%; flex:none; }
+    .account-name { flex:1; min-width:0; font-size:calc(.82rem * var(--scale)); overflow-wrap:anywhere; }
+    .account-status { color:var(--muted); font-size:calc(.68rem * var(--scale)); }
+    .task { display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); }
+    .task:last-child { border:0; }
+    .task input { width:19px; height:19px; margin:1px 0 0; flex:none; accent-color:#7bc69a; }
+    .task-main { min-width:0; flex:1; }
+    .task-title { font-size:calc(.82rem * var(--scale)); overflow-wrap:anywhere; }
+    .task-meta { font-size:calc(.68rem * var(--scale)); color:var(--muted); margin-top:3px; }
+    .overdue { color:#ffad9e; }
+    .weather-line { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .temp { font-size:calc(2rem * var(--scale)); font-weight:700; }
+    .weather-detail { color:var(--muted); font-size:calc(.76rem * var(--scale)); }
+    .photo { width:100%; height:145px; object-fit:cover; border-radius:8px; background:var(--panel2); }
+    .photo-note { color:var(--muted); font-size:calc(.7rem * var(--scale)); margin-top:5px; }
+    .settings { display:none; margin:0 0 10px; }
+    .settings.open { display:block; }
+    .settings-row { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:8px 0; }
+    .settings label { font-size:calc(.78rem * var(--scale)); color:var(--muted); }
+    input[type=text] { background:#101820; color:var(--ink); border:1px solid #526775; border-radius:7px; padding:8px; min-width:220px; }
+    input[type=range] { width:150px; }
+    .connect-box { margin:12px 0; padding:10px; background:var(--panel2); border-radius:9px; }
+    .connect-box p { margin:4px 0 9px; color:var(--muted); font-size:calc(.75rem * var(--scale)); }
+    .connect-row { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .notice { color:var(--muted); font-size:calc(.72rem * var(--scale)); line-height:1.4; }
+    .error { color:#ffb4a9; }
+    .footer { color:var(--muted); font-size:calc(.68rem * var(--scale)); text-align:center; padding:10px 0 2px; }
+    @media (max-width:800px) { .grid { grid-template-columns:1fr; } .agenda-days { grid-template-columns:repeat(3,minmax(0,1fr)); } .wrap {padding:8px;} }
+    @media (max-width:520px) { .agenda-days { grid-template-columns:1fr; } header {align-items:flex-start;} h1 {font-size:1.15rem;} .top-actions button {padding:7px 9px;} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Today & Coming Up</h1><div class="sub" id="dateLine">Your personal + work dashboard</div></div>
+    <div class="top-actions"><button class="secondary" onclick="refreshAll()">Refresh</button><button class="secondary" onclick="toggleSettings()">Settings</button></div>
+  </header>
+
+  <section class="panel settings" id="settingsPanel">
+    <h2>Dashboard settings</h2>
+    <div class="settings-row"><label for="fontScale">Text size</label><input id="fontScale" type="range" min="0.8" max="1.35" step="0.05" value="1" oninput="setScale(this.value)"><span id="scaleLabel">100%</span></div>
+    <div class="settings-row"><label for="photoFolder">Google Drive photo folder ID</label><input id="photoFolder" type="text" placeholder="Paste folder ID (optional)"><button class="secondary" onclick="savePhotoFolder()">Save</button></div>
+    <div class="notice">Photo folder: use a folder in your personal Google Drive containing images. The personal account must be connected. Folder ID is the long string in its Drive URL after /folders/.</div>
+    <div class="settings-row"><button class="secondary" onclick="disconnectAll()">Disconnect accounts on this device</button></div>
+  </section>
+
+  <div class="grid">
+    <main class="panel">
+      <h2>Three-day agenda</h2>
+      <div id="agenda" class="agenda-days"><div class="empty">Connect your Google accounts to load your calendars.</div></div>
+    </main>
+    <aside class="side">
+      <section class="panel">
+        <h2>Connected accounts</h2>
+        <div id="accounts"></div>
+        <div class="connect-box">
+          <p>Connect each account separately. When Google asks, choose the correct account.</p>
+          <div class="connect-row"><span class="account-name">Personal Gmail</span><button onclick="connectAccount('personal')">Connect</button></div>
+          <div class="connect-row" style="margin-top:8px"><span class="account-name">School Workspace</span><button onclick="connectAccount('school')">Connect</button></div>
+          <div class="connect-row" style="margin-top:8px"><span class="account-name">Consulting / Work</span><button onclick="connectAccount('consult')">Connect</button></div>
+        </div>
+        <div class="notice" id="connectNotice">Accounts are authorized separately. Access tokens stay in this browser session and are not saved to a server.</div>
+      </section>
+      <section class="panel">
+        <h2>Tasks due today & overdue</h2>
+        <div id="tasks"><div class="empty">Connect accounts to load tasks.</div></div>
+      </section>
+      <section class="panel">
+        <h2>Wolverine weather</h2>
+        <div id="weather"><div class="empty">Loading weather…</div></div>
+      </section>
+      <section class="panel">
+        <h2>Photos</h2>
+        <img id="photo" class="photo" alt="Rotating photo" style="display:none">
+        <div id="photoMessage" class="photo-note">Optional: add a Google Drive photo folder in Settings.</div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">Personal + School + Consulting · Refreshes when opened · Built for a landscape Kindle Fire</div>
+</div>
+<script>
+// Paste the OAuth 2.0 Web client ID from Google Cloud here.
+const GOOGLE_CLIENT_ID = '204219414166-0ps1i6cbfrm2gtsnfvkoi4dknbipl487.apps.googleusercontent.com';
+const SCOPE = 'openid email profile https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/drive.readonly';
+const ACCOUNTS = {
+  personal: {label:'Personal Gmail', cls:'personal', color:'#65b8e8', token:null, email:null},
+  school: {label:'School Workspace', cls:'school', color:'#7bc69a', token:null, email:null},
+  consult: {label:'Consulting / Work', cls:'consult', color:'#c2a1ed', token:null, email:null}
+};
+let eventsCache = [], tasksCache = [], photoUrls = [], photoIndex = 0, photoTimer = null;
+const $ = id => document.getElementById(id);
+function localDate(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dateStart(d) { return new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0).toISOString(); }
+function dateEnd(d) { return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,0,0,0).toISOString(); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toggleSettings(){ $('settingsPanel').classList.toggle('open'); }
+function setScale(v){ document.documentElement.style.setProperty('--scale',v); $('scaleLabel').textContent=Math.round(v*100)+'%'; localStorage.setItem('dashScale',v); }
+function savePhotoFolder(){ localStorage.setItem('dashPhotoFolder',$('photoFolder').value.trim()); loadPhotos(); }
+function updateAccountPanel(){
+  $('accounts').innerHTML=Object.entries(ACCOUNTS).map(([k,a])=>`<div class="account"><span class="dot" style="background:${a.color}"></span><div class="account-name">${a.label}<div class="account-status">${a.email?esc(a.email):'Not connected'}</div></div><span class="account-status">${a.token?'Connected':'—'}</span></div>`).join('');
+}
+function connectAccount(key){
+  if(!window.google?.accounts?.oauth2){ $('connectNotice').innerHTML='<span class="error">Google sign-in is still loading. Wait a moment and try again.</span>'; return; }
+  if(GOOGLE_CLIENT_ID.startsWith('PASTE_')){ $('connectNotice').innerHTML='<span class="error">First add your Google OAuth Client ID in Index.html. See the setup guide.</span>'; return; }
+  $('connectNotice').textContent='Opening Google sign-in. Select the '+ACCOUNTS[key].label+' account.';
+  const client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPE,include_granted_scopes:true,prompt:'select_account',callback: async (response)=>{
+    if(response.error){ $('connectNotice').innerHTML='<span class="error">Sign-in failed: '+esc(response.error)+'</span>'; return; }
+    ACCOUNTS[key].token=response.access_token;
+    try { const r=await api(ACCOUNTS[key],'https://www.googleapis.com/oauth2/v3/userinfo'); ACCOUNTS[key].email=r.email||'Connected account'; }
+    catch(e){ ACCOUNTS[key].email='Connected'; }
+    updateAccountPanel(); $('connectNotice').textContent=ACCOUNTS[key].label+' connected. Loading your information…'; await refreshAll();
+  }});
+  client.requestAccessToken({prompt:'select_account'});
+}
+async function api(account,url,options={}){
+  const r=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+account.token,...(options.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){let msg='HTTP '+r.status; try{const j=await r.json();msg=j.error?.message||msg;}catch(e){} throw new Error(msg);}
+  return r.status===204?{}:r.json();
+}
+async function loadAccountData(key){
+  const a=ACCOUNTS[key]; if(!a.token)return;
+  const now=new Date(), end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+3);
+  const cal=await api(a,'https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=250');
+  for(const c of (cal.items||[])){
+    if(c.hidden) continue;
+    const url='https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(c.id)+'/events?timeMin='+encodeURIComponent(dateStart(now))+'&timeMax='+encodeURIComponent(dateStart(end))+'&singleEvents=true&orderBy=startTime&maxResults=100';
+    try { const result=await api(a,url); (result.items||[]).forEach(e=>eventsCache.push({account:key,calendar:c.summary||c.id,calendarColor:c.backgroundColor,event:e})); }
+    catch(err){ console.warn('Calendar fetch failed',c.summary,err); }
+  }
+  const lists=await api(a,'https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100');
+  for(const list of (lists.items||[])){
+    try { const result=await api(a,'https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(list.id)+'/tasks?showCompleted=false&showHidden=false&maxResults=100');
+      (result.items||[]).forEach(t=>{ if(t.status==='completed'||!t.due)return; const due=t.due.slice(0,10); const today=localDate(now); if(due<=localDate(now)){ tasksCache.push({account:key,list:list.title,task:t}); } });
+    } catch(err){ console.warn('Task list fetch failed',list.title,err); }
+  }
+}
+function renderAgenda(){
+  const today=new Date(); const days=[0,1,2].map(n=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+n));
+  $('dateLine').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  $('agenda').innerHTML=days.map(d=>{
+    const key=localDate(d); const list=eventsCache.filter(x=>{const e=x.event; const s=(e.start?.dateTime||e.start?.date||'').slice(0,10); const end=(e.end?.dateTime||e.end?.date||'').slice(0,10); return s===key || (e.start?.date && s<=key && end>key);}).sort((a,b)=>(a.event.start?.dateTime||a.event.start?.date||'').localeCompare(b.event.start?.dateTime||b.event.start?.date||''));
+    const body=list.length?list.map(x=>{const e=x.event, start=e.start?.dateTime?new Date(e.start.dateTime).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'All day'; const end=e.end?.dateTime?new Date(e.end.dateTime).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''; const title=e.summary||'Busy'; const cls=x.account==='school'?'school':x.account==='consult'?'consult':''; return `<div class="event ${cls}"><div class="event-time">${esc(start)}${end?' – '+esc(end):''}</div><div class="event-title">${esc(title)}</div><div class="event-meta">${esc(ACCOUNTS[x.account].label)} · ${esc(x.calendar)}</div></div>`;}).join(''):'<div class="empty">Nothing scheduled</div>';
+    return `<div class="day"><div class="day-head">${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</div>${body}</div>`;
+  }).join('');
+}
+function renderTasks(){
+  const today=localDate(new Date()); const items=tasksCache.filter(x=>x.task.due).sort((a,b)=>a.task.due.localeCompare(b.task.due));
+  if(!items.length){$('tasks').innerHTML='<div class="empty">No overdue or due-today tasks.</div>';return;}
+  $('tasks').innerHTML=items.map(x=>{const due=x.task.due.slice(0,10), overdue=due<today; return `<div class="task"><input type="checkbox" aria-label="Complete task" onchange="completeTask('${x.account}','${encodeURIComponent(x.task.id)}','${encodeURIComponent(x.list)}',this)"><div class="task-main"><div class="task-title">${esc(x.task.title||'(Untitled task)')}</div><div class="task-meta ${overdue?'overdue':''}">${esc(ACCOUNTS[x.account].label)} · ${esc(x.list)} · ${overdue?'Overdue':'Due '+due}</div></div></div>`;}).join('');
+}
+async function completeTask(key,id,list,box){
+  const a=ACCOUNTS[key]; box.disabled=true;
+  try{await api(a,'https://tasks.googleapis.com/tasks/v1/lists/'+encodeURIComponent(decodeURIComponent(list))+'/tasks/'+id,{method:'PATCH',body:JSON.stringify({status:'completed',completed:new Date().toISOString()})}); tasksCache=tasksCache.filter(x=>!(x.account===key&&x.task.id===decodeURIComponent(id))); renderTasks();}
+  catch(e){box.checked=false;box.disabled=false;alert('Could not complete task: '+e.message);}
+}
+async function loadWeather(){
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=45.27&longitude=-84.60&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDetroit');const j=await r.json(); const c=j.current,d=j.daily; const desc=weatherText(c.weather_code); $('weather').innerHTML=`<div class="weather-line"><div><div class="temp">${Math.round(c.temperature_2m)}°F</div><div class="weather-detail">Feels like ${Math.round(c.apparent_temperature)}° · ${desc}</div></div><div class="weather-detail">Wind ${Math.round(c.wind_speed_10m)} mph</div></div><div class="weather-detail" style="margin-top:8px">Today: ${Math.round(d.temperature_2m_min[0])}° / ${Math.round(d.temperature_2m_max[0])}°</div>`;}
+  catch(e){$('weather').innerHTML='<div class="empty">Weather unavailable right now.</div>';}
+}
+function weatherText(code){if(code===0)return 'Clear';if([1,2,3].includes(code))return 'Partly cloudy';if([45,48].includes(code))return 'Fog';if([51,53,55,56,57].includes(code))return 'Drizzle';if([61,63,65,66,67].includes(code))return 'Rain';if([71,73,75,77,85,86].includes(code))return 'Snow';if([80,81,82].includes(code))return 'Showers';if([95,96,99].includes(code))return 'Thunderstorms';return 'Current conditions';}
+async function loadPhotos(){
+  const folder=localStorage.getItem('dashPhotoFolder')||''; if(!folder){$('photo').style.display='none';$('photoMessage').textContent='Optional: add a Google Drive photo folder in Settings.';return;}
+  const a=ACCOUNTS.personal;if(!a.token){$('photoMessage').textContent='Connect your personal account to load Drive photos.';return;}
+  try{const q=encodeURIComponent("'"+folder+"' in parents and mimeType contains 'image/' and trashed=false");const r=await api(a,'https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=50&fields=files(id,name,mimeType)');
+    for(const u of photoUrls)URL.revokeObjectURL(u); photoUrls=[];
+    for(const f of (r.files||[]).slice(0,30)){try{const resp=await fetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',{headers:{Authorization:'Bearer '+a.token}});if(resp.ok){const blob=await resp.blob();photoUrls.push(URL.createObjectURL(blob));}}catch(e){}}
+    if(photoUrls.length){photoIndex=0;showPhoto();if(photoTimer)clearInterval(photoTimer);photoTimer=setInterval(()=>{photoIndex=(photoIndex+1)%photoUrls.length;showPhoto();},12000);}else{$('photo').style.display='none';$('photoMessage').textContent='No readable images found in that folder.';}
+  }catch(e){$('photoMessage').textContent='Could not load Drive photos: '+e.message;}
+}
+function showPhoto(){if(!photoUrls.length)return;$('photo').src=photoUrls[photoIndex];$('photo').style.display='block';$('photoMessage').textContent='Photo '+(photoIndex+1)+' of '+photoUrls.length;}
+async function refreshAll(){eventsCache=[];tasksCache=[];$('agenda').innerHTML='<div class="empty">Loading calendars…</div>';$('tasks').innerHTML='<div class="empty">Loading tasks…</div>';
+  const connected=Object.keys(ACCOUNTS).filter(k=>ACCOUNTS[k].token);
+  if(!connected.length){$('agenda').innerHTML='<div class="empty">Connect your Google accounts to load your calendars.</div>';$('tasks').innerHTML='<div class="empty">Connect accounts to load tasks.</div>';return;}
+  await Promise.all(connected.map(async k=>{try{await loadAccountData(k);}catch(e){console.error(e);$('connectNotice').innerHTML='<span class="error">'+esc(ACCOUNTS[k].label)+': '+esc(e.message)+'</span>';}}));
+  renderAgenda();renderTasks();updateAccountPanel();loadPhotos();
+}
+function disconnectAll(){Object.values(ACCOUNTS).forEach(a=>{if(a.token){try{google.accounts.oauth2.revoke(a.token,()=>{});}catch(e){}}a.token=null;a.email=null;});eventsCache=[];tasksCache=[];photoUrls.forEach(u=>URL.revokeObjectURL(u));photoUrls=[];updateAccountPanel();refreshAll();}
+(function init(){const s=localStorage.getItem('dashScale')||'1';$('fontScale').value=s;setScale(s);$('photoFolder').value=localStorage.getItem('dashPhotoFolder')||'';updateAccountPanel();loadWeather();})();
+</script>
+</body>
+</html>
